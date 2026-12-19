@@ -151,6 +151,52 @@ cd ~/stolat
 - [ ] Check app logs: `docker compose logs -f app`
 - [ ] Wait for "Started StoLatApplication" in the logs
 
+### Start after a reboot or power cut
+
+`restart: unless-stopped` is not enough when the music is on a network share. If the share
+isn't available when Docker starts the app container (e.g., the NAS is still booting after a
+power cut), the container fails to start and Docker doesn't retry.
+
+This applies to a share mounted on demand, such as this CIFS entry in `/etc/fstab`:
+
+```
+//nas-ip/share /home/ubuntu/freenas/Music/Lossless cifs credentials=/etc/samba/truenas-credentials,uid=1000,gid=1003,iocharset=utf8,_netdev,noauto,x-systemd.automount,x-systemd.idle-timeout=300 0 0
+```
+
+Add a service that waits for the share and then starts StoLat. Set the path in `ExecStartPre`
+to the same folder as `STOLAT_MUSIC_DIR`:
+
+```bash
+sudo tee /etc/systemd/system/stolat.service >/dev/null <<'EOF'
+[Unit]
+Description=Start StoLat once the music share is available
+Requires=docker.service
+Wants=network-online.target
+After=docker.service network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/ubuntu/stolat
+ExecStartPre=/usr/bin/ls /home/ubuntu/freenas/Music/Lossless/
+ExecStart=/usr/bin/docker compose up -d
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now stolat.service
+```
+
+- [ ] Verify: `systemctl status stolat.service` shows `status=0/SUCCESS`
+  (`inactive (dead)` is normal for a one-off service)
+- [ ] Reboot, wait a few minutes, and check `docker compose ps`
+
+Digests for days when the app was down are not sent afterwards.
+
 ---
 
 ## Phase 6: Verification

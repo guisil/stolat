@@ -38,7 +38,8 @@ for migrations, Testcontainers + Karibu Testing for tests.
 
 - **Platform:** Raspberry Pi with Ubuntu Server 24.04, Docker
 - **Compose:** `docker-compose.rpi.yml` runs PostgreSQL + app
-- **Music:** NAS share mounted via CIFS at `/mnt/music`
+- **Music:** NAS share mounted via CIFS (automount) at `/home/ubuntu/freenas/Music/Lossless`
+- **Startup:** `stolat.service` (systemd, see checklist) waits for the share, then runs `docker compose up -d`
 - **Email:** Gmail with app password
 - **Scripts:** `deploy.sh` (from Mac), `deploy-pi.sh` (on Pi)
 - **Checklist:** `docs/deployment/rpi-checklist.md`
