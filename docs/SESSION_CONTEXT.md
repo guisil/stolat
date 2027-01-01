@@ -21,6 +21,13 @@ for migrations, Testcontainers + Karibu Testing for tests.
 **Tests:** 198 passing (`mvn test -Dsurefire.useFile=false`)
 **Deployed:** Raspberry Pi (Docker, Ubuntu Server 24.04)
 
+**Pending (2027-01-01):** v0.3.7 is tagged and pushed; deployment not yet confirmed.
+1. Back up the database, then `./deploy.sh v0.3.7` (no `--all` needed; applies V9).
+   As a precaution, first remove old `~/stolat/stolat-*.jar` files on the Pi: `deploy.sh`
+   doesn't delete them and the Dockerfile copies `stolat-*.jar`.
+2. Click "Re-check 1st-of-Month Dates" on `/missing-birthdays` once. It has not been run
+   against the live MusicBrainz/Discogs APIs yet.
+
 ---
 
 ## Modules
@@ -75,6 +82,7 @@ for migrations, Testcontainers + Karibu Testing for tests.
   web views do not use precision yet.
 - **Re-checking dates:** "Re-check 1st-of-Month Dates" on MissingBirthdaysView looks up again
   every MusicBrainz/Discogs date on the 1st of a month (`BirthdayService.recheckFirstOfMonthDates`).
+  Bandcamp and manual dates are skipped. Discogs release lookups are paced at 1.1s.
 - **Discogs full dates:** `DiscogsReleaseDateLookup` in birthday module fetches full release
   dates from `GET /releases/{discogsId}`. Handles YYYY, YYYY-MM-00, YYYY-MM-DD formats.
   `AlbumBirthday` entity stores `discogsId` for upgrade tracking. Batch upgrade via
@@ -162,9 +170,9 @@ for migrations, Testcontainers + Karibu Testing for tests.
 - V5 migration: add discogs_id column to album_birthdays (with partial index)
 - V6 migration: add play_count and play_count_updated_at columns to album_birthdays
 - V7 migration: add folder_path column to albums (populated during filesystem scan)
-- V9 migration: add release_date_precision column to album_birthdays
 - V8 migration: add bandcamp_url column to albums (populated from COMMENT audio tag during scan)
-- JAudioTagger: RouHim fork 2.0.19 via JitPack, logging set to WARN
+- V9 migration: add release_date_precision column to album_birthdays
+- JAudioTagger: RouHim fork via JitPack (version above), logging set to WARN
 - Discogs/Volumio/Last.fm features conditional on config (@ConditionalOnProperty)
 - Views are @AnonymousAllowed (auth deferred — TODO: DB-backed auth)
 - SecurityConfig has in-memory user (user/stolat) with TODO for replacement
@@ -218,6 +226,8 @@ binary? Test a scrobble after 1 Dec; consider asking in the repo's issues.
 
 ## What's Next
 
+- Web views (BirthdayView) should respect release date precision; year-only albums still
+  appear under January 1st there.
 - **Scheduled refresh of release dates across all sources.** Today lookups
   are one-shot per album. Add a recurring job (cron-based, configurable) that
   retries dates from all sources for albums that might benefit: newly-tagged
