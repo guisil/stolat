@@ -23,7 +23,7 @@ class AlbumReleaseDateResolvedListener {
     void onAlbumReleaseDateResolved(AlbumReleaseDateResolvedEvent event) {
         log.info("Storing release date {} for '{}' by '{}' (from external source, discogsId={})",
                 event.releaseDate(), event.albumTitle(), event.artistName(), event.discogsId());
-        birthdayService.resolveReleaseDateForAlbum(event.albumId(), event.albumTitle(),
+        birthdayService.resolveReleaseYearForAlbum(event.albumId(), event.albumTitle(),
                 event.artistName(), event.releaseDate(), ReleaseDateSource.DISCOGS, event.discogsId());
     }
 }

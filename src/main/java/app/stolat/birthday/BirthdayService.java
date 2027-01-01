@@ -90,9 +90,10 @@ public class BirthdayService {
         }
 
         return releaseDateLookup.lookUp(musicBrainzId)
-                .map(releaseDate -> albumBirthdayRepository.save(
+                .map(releaseDate -> saveWithPrecision(
                         new AlbumBirthday(albumTitle, artistName, albumId, musicBrainzId,
-                                releaseDate, ReleaseDateSource.MUSICBRAINZ)));
+                                releaseDate.date(), ReleaseDateSource.MUSICBRAINZ),
+                        releaseDate.precision()));
     }
 
     public AlbumBirthday resolveReleaseDateDirect(UUID albumId, String albumTitle,
@@ -128,6 +129,16 @@ public class BirthdayService {
                                 discogsId, releaseDate, source)));
     }
 
+    public AlbumBirthday resolveReleaseYearForAlbum(UUID albumId, String albumTitle,
+                                                     String artistName, LocalDate releaseDate,
+                                                     ReleaseDateSource source, Long discogsId) {
+        return albumBirthdayRepository.findByAlbumId(albumId)
+                .orElseGet(() -> saveWithPrecision(
+                        new AlbumBirthday(albumTitle, artistName, albumId, null,
+                                discogsId, releaseDate, source),
+                        DatePrecision.YEAR));
+    }
+
     public Optional<AlbumBirthday> resolveReleaseDateFromBandcamp(UUID albumId,
                                                                     String albumTitle,
                                                                     String artistName,
@@ -154,7 +165,7 @@ public class BirthdayService {
             var birthday = existing.get();
             if (birthday.isYearOnlyDate() && birthday.getDiscogsId() != null) {
                 var fullDate = discogsReleaseDateLookup.lookUp(discogsId);
-                if (fullDate.isPresent() && !fullDate.get().equals(birthday.getReleaseDate())) {
+                if (fullDate.isPresent() && isChange(birthday, fullDate.get())) {
                     birthday.updateReleaseDate(fullDate.get(), ReleaseDateSource.DISCOGS);
                     albumBirthdayRepository.save(birthday);
                     return Optional.of(birthday);
@@ -164,9 +175,10 @@ public class BirthdayService {
         }
 
         return discogsReleaseDateLookup.lookUp(discogsId)
-                .map(releaseDate -> albumBirthdayRepository.save(
+                .map(releaseDate -> saveWithPrecision(
                         new AlbumBirthday(albumTitle, artistName, albumId, null,
-                                discogsId, releaseDate, ReleaseDateSource.DISCOGS)));
+                                discogsId, releaseDate.date(), ReleaseDateSource.DISCOGS),
+                        releaseDate.precision()));
     }
 
     public Set<UUID> findAlbumIdsWithBirthdays() {
@@ -191,13 +203,13 @@ public class BirthdayService {
         var upgraded = new ArrayList<AlbumBirthday>();
         for (var birthday : yearOnlyBirthdays) {
             var fullDate = discogsReleaseDateLookup.lookUp(birthday.getDiscogsId());
-            if (fullDate.isPresent() && !fullDate.get().equals(birthday.getReleaseDate())) {
+            if (fullDate.isPresent() && isChange(birthday, fullDate.get())) {
                 var oldDate = birthday.getReleaseDate();
                 birthday.updateReleaseDate(fullDate.get(), ReleaseDateSource.DISCOGS);
                 albumBirthdayRepository.save(birthday);
                 log.info("Upgraded '{}' by '{}' from {} to {}",
                         birthday.getAlbumTitle(), birthday.getArtistName(),
-                        oldDate, fullDate.get());
+                        oldDate, fullDate.get().date());
                 upgraded.add(birthday);
             }
         }
@@ -239,6 +251,16 @@ public class BirthdayService {
 
         log.info("Synced play counts for {} of {} birthdays", synced, birthdays.size());
         return synced;
+    }
+
+    private AlbumBirthday saveWithPrecision(AlbumBirthday birthday, DatePrecision precision) {
+        birthday.changeDatePrecision(precision);
+        return albumBirthdayRepository.save(birthday);
+    }
+
+    private boolean isChange(AlbumBirthday birthday, ReleaseDate releaseDate) {
+        return !releaseDate.date().equals(birthday.getReleaseDate())
+                || releaseDate.precision() != birthday.getReleaseDatePrecision();
     }
 
     private void attemptMusicBrainzUpgrade(AlbumBirthday birthday, UUID musicBrainzId) {

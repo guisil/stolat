@@ -1,5 +1,6 @@
 package app.stolat.birthday.internal;
 
+import app.stolat.birthday.DatePrecision;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -43,7 +44,7 @@ class MusicBrainzLookupTest {
         var result = musicBrainzLookup.lookUp(mbid);
 
         assertThat(result).isPresent();
-        assertThat(result.get()).isEqualTo(LocalDate.of(1997, 6, 16));
+        assertThat(result.get().date()).isEqualTo(LocalDate.of(1997, 6, 16));
         mockServer.verify();
     }
 
@@ -93,6 +94,7 @@ class MusicBrainzLookupTest {
         var result = musicBrainzLookup.lookUp(mbid);
 
         assertThat(result).isPresent();
-        assertThat(result.get()).isEqualTo(LocalDate.of(1997, 1, 1));
+        assertThat(result.get().date()).isEqualTo(LocalDate.of(1997, 1, 1));
+        assertThat(result.get().precision()).isEqualTo(DatePrecision.YEAR);
     }
 }

@@ -1,5 +1,6 @@
 package app.stolat.birthday;
 
+import app.stolat.birthday.ReleaseDate;
 import app.stolat.birthday.internal.AlbumBirthdayRepository;
 import app.stolat.birthday.internal.BandcampLookup;
 import app.stolat.birthday.internal.DiscogsReleaseDateLookup;
@@ -124,7 +125,7 @@ class BirthdayServiceTest {
         var musicBrainzId = UUID.randomUUID();
         var releaseDate = LocalDate.of(1997, 6, 16);
         given(albumBirthdayRepository.findByMusicBrainzId(musicBrainzId)).willReturn(Optional.empty());
-        given(releaseDateLookup.lookUp(musicBrainzId)).willReturn(Optional.of(releaseDate));
+        given(releaseDateLookup.lookUp(musicBrainzId)).willReturn(Optional.of(ReleaseDate.day(releaseDate)));
         given(albumBirthdayRepository.save(any(AlbumBirthday.class)))
                 .willAnswer(invocation -> invocation.getArgument(0));
 
@@ -299,7 +300,7 @@ class BirthdayServiceTest {
                 albumId, null, bandcampDate, ReleaseDateSource.BANDCAMP);
         given(albumBirthdayRepository.findByMusicBrainzId(newMusicBrainzId)).willReturn(Optional.empty());
         given(albumBirthdayRepository.findByAlbumId(albumId)).willReturn(Optional.of(existing));
-        given(releaseDateLookup.lookUp(newMusicBrainzId)).willReturn(Optional.of(musicBrainzDate));
+        given(releaseDateLookup.lookUp(newMusicBrainzId)).willReturn(Optional.of(ReleaseDate.day(musicBrainzDate)));
         given(albumBirthdayRepository.save(any(AlbumBirthday.class)))
                 .willAnswer(invocation -> invocation.getArgument(0));
 
@@ -324,7 +325,7 @@ class BirthdayServiceTest {
                 albumId, oldMusicBrainzId, oldDate, ReleaseDateSource.MUSICBRAINZ);
         given(albumBirthdayRepository.findByMusicBrainzId(newMusicBrainzId)).willReturn(Optional.empty());
         given(albumBirthdayRepository.findByAlbumId(albumId)).willReturn(Optional.of(existing));
-        given(releaseDateLookup.lookUp(newMusicBrainzId)).willReturn(Optional.of(newDate));
+        given(releaseDateLookup.lookUp(newMusicBrainzId)).willReturn(Optional.of(ReleaseDate.day(newDate)));
         given(albumBirthdayRepository.save(any(AlbumBirthday.class)))
                 .willAnswer(invocation -> invocation.getArgument(0));
 
@@ -371,7 +372,7 @@ class BirthdayServiceTest {
         var existing = new AlbumBirthday("Some Album", "Some Artist",
                 albumId, musicBrainzId, oldDate, ReleaseDateSource.MB_PENDING);
         given(albumBirthdayRepository.findByMusicBrainzId(musicBrainzId)).willReturn(Optional.of(existing));
-        given(releaseDateLookup.lookUp(musicBrainzId)).willReturn(Optional.of(newDate));
+        given(releaseDateLookup.lookUp(musicBrainzId)).willReturn(Optional.of(ReleaseDate.day(newDate)));
         given(albumBirthdayRepository.save(any(AlbumBirthday.class)))
                 .willAnswer(invocation -> invocation.getArgument(0));
 
@@ -407,7 +408,7 @@ class BirthdayServiceTest {
         var discogsId = 12345L;
         var releaseDate = LocalDate.of(1997, 6, 16);
         given(albumBirthdayRepository.findByAlbumId(albumId)).willReturn(Optional.empty());
-        given(discogsReleaseDateLookup.lookUp(discogsId)).willReturn(Optional.of(releaseDate));
+        given(discogsReleaseDateLookup.lookUp(discogsId)).willReturn(Optional.of(ReleaseDate.day(releaseDate)));
         given(albumBirthdayRepository.save(any(AlbumBirthday.class)))
                 .willAnswer(invocation -> invocation.getArgument(0));
 
@@ -428,7 +429,7 @@ class BirthdayServiceTest {
                 albumId, null, 12345L, LocalDate.of(1997, 1, 1), ReleaseDateSource.DISCOGS);
         var fullDate = LocalDate.of(1997, 6, 16);
         given(albumBirthdayRepository.findByAlbumId(albumId)).willReturn(Optional.of(existing));
-        given(discogsReleaseDateLookup.lookUp(12345L)).willReturn(Optional.of(fullDate));
+        given(discogsReleaseDateLookup.lookUp(12345L)).willReturn(Optional.of(ReleaseDate.day(fullDate)));
         given(albumBirthdayRepository.save(any(AlbumBirthday.class)))
                 .willAnswer(invocation -> invocation.getArgument(0));
 
@@ -446,7 +447,7 @@ class BirthdayServiceTest {
         var existing = new AlbumBirthday("OK Computer", "Radiohead",
                 albumId, null, 12345L, LocalDate.of(1997, 1, 1), ReleaseDateSource.DISCOGS);
         given(albumBirthdayRepository.findByAlbumId(albumId)).willReturn(Optional.of(existing));
-        given(discogsReleaseDateLookup.lookUp(12345L)).willReturn(Optional.of(LocalDate.of(1997, 1, 1)));
+        given(discogsReleaseDateLookup.lookUp(12345L)).willReturn(Optional.of(ReleaseDate.day(LocalDate.of(1997, 1, 1))));
 
         var result = birthdayService.resolveReleaseDateFromDiscogs(albumId, "OK Computer",
                 "Radiohead", 12345L);
@@ -527,7 +528,7 @@ class BirthdayServiceTest {
                 UUID.randomUUID(), null, 12345L, LocalDate.of(1997, 1, 1), ReleaseDateSource.DISCOGS);
         var fullDate = LocalDate.of(1997, 6, 16);
         given(albumBirthdayRepository.findDiscogsYearOnlyBirthdays(ReleaseDateSource.DISCOGS)).willReturn(List.of(birthday));
-        given(discogsReleaseDateLookup.lookUp(12345L)).willReturn(Optional.of(fullDate));
+        given(discogsReleaseDateLookup.lookUp(12345L)).willReturn(Optional.of(ReleaseDate.day(fullDate)));
         given(albumBirthdayRepository.save(any(AlbumBirthday.class)))
                 .willAnswer(invocation -> invocation.getArgument(0));
 
@@ -543,7 +544,7 @@ class BirthdayServiceTest {
         var birthday = new AlbumBirthday("Some Album", "Some Artist",
                 UUID.randomUUID(), null, 99999L, LocalDate.of(2020, 1, 1), ReleaseDateSource.DISCOGS);
         given(albumBirthdayRepository.findDiscogsYearOnlyBirthdays(ReleaseDateSource.DISCOGS)).willReturn(List.of(birthday));
-        given(discogsReleaseDateLookup.lookUp(99999L)).willReturn(Optional.of(LocalDate.of(2020, 1, 1)));
+        given(discogsReleaseDateLookup.lookUp(99999L)).willReturn(Optional.of(ReleaseDate.day(LocalDate.of(2020, 1, 1))));
 
         var upgraded = birthdayService.upgradeDiscogsYearOnlyBirthdays();
 

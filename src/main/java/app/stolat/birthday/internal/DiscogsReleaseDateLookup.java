@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.util.Map;
 import java.util.Optional;
 
+import app.stolat.birthday.DatePrecision;
+import app.stolat.birthday.ReleaseDate;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -22,7 +24,7 @@ public class DiscogsReleaseDateLookup {
     }
 
     @SuppressWarnings("unchecked")
-    public Optional<LocalDate> lookUp(long discogsId) {
+    public Optional<ReleaseDate> lookUp(long discogsId) {
         log.info("Looking up Discogs release date for {}", discogsId);
         try {
             var response = restClient.get()
@@ -44,22 +46,23 @@ public class DiscogsReleaseDateLookup {
         }
     }
 
-    private Optional<LocalDate> parseReleaseDate(String dateStr) {
+    private Optional<ReleaseDate> parseReleaseDate(String dateStr) {
         if (dateStr == null || dateStr.isBlank()) {
             return Optional.empty();
         }
         try {
             return Optional.of(switch (dateStr.length()) {
                 case 4 -> // YYYY
-                        LocalDate.of(Integer.parseInt(dateStr), 1, 1);
+                        new ReleaseDate(LocalDate.of(Integer.parseInt(dateStr), 1, 1), DatePrecision.YEAR);
                 case 7 -> // YYYY-MM (shouldn't happen for Discogs but handle it)
-                        LocalDate.parse(dateStr + "-01");
+                        new ReleaseDate(LocalDate.parse(dateStr + "-01"), DatePrecision.MONTH);
                 case 10 -> {
                     // YYYY-MM-DD or YYYY-MM-00
                     if (dateStr.endsWith("-00")) {
-                        yield LocalDate.parse(dateStr.substring(0, 7) + "-01");
+                        yield new ReleaseDate(
+                                LocalDate.parse(dateStr.substring(0, 7) + "-01"), DatePrecision.MONTH);
                     }
-                    yield LocalDate.parse(dateStr);
+                    yield ReleaseDate.day(LocalDate.parse(dateStr));
                 }
                 default -> throw new IllegalArgumentException("Unexpected date format: " + dateStr);
             });

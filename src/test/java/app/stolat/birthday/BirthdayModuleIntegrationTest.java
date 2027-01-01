@@ -1,9 +1,12 @@
 package app.stolat.birthday;
 
+import app.stolat.collection.AlbumReleaseDateResolvedEvent;
+import app.stolat.birthday.ReleaseDate;
 import app.stolat.TestcontainersConfiguration;
 import app.stolat.birthday.internal.AlbumBirthdayRepository;
 import app.stolat.collection.AlbumDiscoveredEvent;
 import app.stolat.collection.CollectionService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
@@ -37,11 +40,16 @@ class BirthdayModuleIntegrationTest {
     @MockitoBean
     private CollectionService collectionService;
 
+    @BeforeEach
+    void clearBirthdays() {
+        albumBirthdayRepository.deleteAll();
+    }
+
     @Test
     void shouldCreateBirthdayWhenAlbumDiscoveredEventReceived() {
         var albumMbid = UUID.randomUUID();
         var releaseDate = LocalDate.of(1997, 6, 16);
-        given(releaseDateLookup.lookUp(albumMbid)).willReturn(Optional.of(releaseDate));
+        given(releaseDateLookup.lookUp(albumMbid)).willReturn(Optional.of(ReleaseDate.day(releaseDate)));
 
         eventPublisher.publishEvent(
                 new AlbumDiscoveredEvent(UUID.randomUUID(), "OK Computer", "Radiohead", albumMbid));
@@ -64,5 +72,16 @@ class BirthdayModuleIntegrationTest {
 
         await().during(Duration.ofSeconds(1)).untilAsserted(() ->
                 assertThat(albumBirthdayRepository.findAll()).isEmpty());
+    }
+
+    @Test
+    void shouldStoreYearPrecisionWhenDateComesFromDiscogsImport() {
+        eventPublisher.publishEvent(new AlbumReleaseDateResolvedEvent(
+                UUID.randomUUID(), "Dummy", "Portishead", LocalDate.of(1994, 1, 1), 12345L));
+
+        await().atMost(Duration.ofSeconds(5)).untilAsserted(() ->
+                assertThat(albumBirthdayRepository.findAll())
+                        .extracting(AlbumBirthday::getReleaseDatePrecision)
+                        .containsExactly(DatePrecision.YEAR));
     }
 }

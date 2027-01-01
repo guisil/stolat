@@ -6,6 +6,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 import app.stolat.birthday.ReleaseDateLookup;
+import app.stolat.birthday.DatePrecision;
+import app.stolat.birthday.ReleaseDate;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
@@ -22,7 +24,7 @@ class MusicBrainzLookup implements ReleaseDateLookup {
     }
 
     @Override
-    public Optional<LocalDate> lookUp(UUID musicBrainzReleaseGroupId) {
+    public Optional<ReleaseDate> lookUp(UUID musicBrainzReleaseGroupId) {
         log.info("Looking up MusicBrainz release date for {}", musicBrainzReleaseGroupId);
         try {
             var response = restClient.get()
@@ -44,15 +46,15 @@ class MusicBrainzLookup implements ReleaseDateLookup {
         }
     }
 
-    private Optional<LocalDate> parseReleaseDate(String dateStr) {
+    private Optional<ReleaseDate> parseReleaseDate(String dateStr) {
         if (dateStr == null || dateStr.isBlank()) {
             return Optional.empty();
         }
         try {
             return Optional.of(switch (dateStr.length()) {
-                case 4 -> LocalDate.of(Integer.parseInt(dateStr), 1, 1);
-                case 7 -> LocalDate.parse(dateStr + "-01");
-                default -> LocalDate.parse(dateStr);
+                case 4 -> new ReleaseDate(LocalDate.of(Integer.parseInt(dateStr), 1, 1), DatePrecision.YEAR);
+                case 7 -> new ReleaseDate(LocalDate.parse(dateStr + "-01"), DatePrecision.MONTH);
+                default -> ReleaseDate.day(LocalDate.parse(dateStr));
             });
         } catch (Exception e) {
             log.warn("Failed to parse release date '{}': {}", dateStr, e.getMessage());

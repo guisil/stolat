@@ -83,14 +83,16 @@ public class AlbumBirthday {
         this.releaseDateSource = releaseDateSource;
     }
 
-    public void updateReleaseDate(LocalDate releaseDate, ReleaseDateSource source) {
-        this.releaseDate = releaseDate;
+    public void updateReleaseDate(ReleaseDate releaseDate, ReleaseDateSource source) {
+        this.releaseDate = releaseDate.date();
+        this.releaseDatePrecision = releaseDate.precision();
         this.releaseDateSource = source;
     }
 
-    public void upgradeToMusicBrainz(UUID musicBrainzId, LocalDate releaseDate) {
+    public void upgradeToMusicBrainz(UUID musicBrainzId, ReleaseDate releaseDate) {
         this.musicBrainzId = musicBrainzId;
-        this.releaseDate = releaseDate;
+        this.releaseDate = releaseDate.date();
+        this.releaseDatePrecision = releaseDate.precision();
         this.releaseDateSource = ReleaseDateSource.MUSICBRAINZ;
     }
 

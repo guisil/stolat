@@ -1,5 +1,6 @@
 package app.stolat.birthday.internal;
 
+import app.stolat.birthday.DatePrecision;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -40,7 +41,7 @@ class DiscogsReleaseDateLookupTest {
         var result = discogsLookup.lookUp(12345L);
 
         assertThat(result).isPresent();
-        assertThat(result.get()).isEqualTo(LocalDate.of(1997, 6, 16));
+        assertThat(result.get().date()).isEqualTo(LocalDate.of(1997, 6, 16));
         mockServer.verify();
     }
 
@@ -59,7 +60,8 @@ class DiscogsReleaseDateLookupTest {
         var result = discogsLookup.lookUp(12345L);
 
         assertThat(result).isPresent();
-        assertThat(result.get()).isEqualTo(LocalDate.of(1997, 6, 1));
+        assertThat(result.get().date()).isEqualTo(LocalDate.of(1997, 6, 1));
+        assertThat(result.get().precision()).isEqualTo(DatePrecision.MONTH);
         mockServer.verify();
     }
 
@@ -78,7 +80,8 @@ class DiscogsReleaseDateLookupTest {
         var result = discogsLookup.lookUp(12345L);
 
         assertThat(result).isPresent();
-        assertThat(result.get()).isEqualTo(LocalDate.of(1997, 1, 1));
+        assertThat(result.get().date()).isEqualTo(LocalDate.of(1997, 1, 1));
+        assertThat(result.get().precision()).isEqualTo(DatePrecision.YEAR);
         mockServer.verify();
     }
 
@@ -153,8 +156,8 @@ class DiscogsReleaseDateLookupTest {
         var result = discogsLookup.lookUp(99999L);
 
         assertThat(result).isPresent();
-        assertThat(result.get().getMonthValue()).isEqualTo(3);
-        assertThat(result.get().getDayOfMonth()).isEqualTo(15);
+        assertThat(result.get().date().getMonthValue()).isEqualTo(3);
+        assertThat(result.get().date().getDayOfMonth()).isEqualTo(15);
         mockServer.verify();
     }
 }
