@@ -54,6 +54,8 @@ app.stolat.birthday                   ← Birthday module: release date lookup, 
 ├── BirthdayService.java              ← Application service (public API)
 ├── ReleaseDateLookup.java            ← Interface for release date sources
 ├── ReleaseDateSource.java            ← Enum: MUSICBRAINZ, DISCOGS, BANDCAMP, MANUAL
+├── ReleaseDate.java                  ← Looked-up date with its precision
+├── DatePrecision.java                ← Enum: DAY, MONTH, YEAR
 └── internal/
     ├── MusicBrainzLookup.java        ← Primary: MusicBrainz API (first-release-date)
     ├── BandcampLookup.java           ← User-initiated: JSON-LD datePublished from Bandcamp pages

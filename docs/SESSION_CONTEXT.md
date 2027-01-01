@@ -18,7 +18,7 @@ for migrations, Testcontainers + Karibu Testing for tests.
 **Branch:** `main`
 **Current release:** v0.3.5
 **Dev version:** 0.3.6-SNAPSHOT
-**Tests:** 192 passing (`mvn test -Dsurefire.useFile=false`)
+**Tests:** 195 passing (`mvn test -Dsurefire.useFile=false`)
 **Deployed:** Raspberry Pi (Docker, Ubuntu Server 24.04)
 
 ---
@@ -68,6 +68,11 @@ for migrations, Testcontainers + Karibu Testing for tests.
   MBID (or its MBID changes), the system looks up the release date via MusicBrainz API and
   upgrades the existing birthday. If MusicBrainz has no date yet, the MBID is stored with
   MB_PENDING source so future rescans retry the lookup.
+- **Release date precision:** `AlbumBirthday.releaseDatePrecision` (DAY, MONTH, YEAR). Unknown
+  parts of a date are stored as 1. The email digest lists DAY entries first and the others in a
+  separate "exact date unknown" section grouped by year. Rows that existed before V9 and fell on
+  January 1st (except Bandcamp/manual) were marked YEAR; older month-only rows remain DAY. The
+  web views do not use precision yet.
 - **Discogs full dates:** `DiscogsReleaseDateLookup` in birthday module fetches full release
   dates from `GET /releases/{discogsId}`. Handles YYYY, YYYY-MM-00, YYYY-MM-DD formats.
   `AlbumBirthday` entity stores `discogsId` for upgrade tracking. Batch upgrade via
@@ -156,6 +161,7 @@ for migrations, Testcontainers + Karibu Testing for tests.
 - V5 migration: add discogs_id column to album_birthdays (with partial index)
 - V6 migration: add play_count and play_count_updated_at columns to album_birthdays
 - V7 migration: add folder_path column to albums (populated during filesystem scan)
+- V9 migration: add release_date_precision column to album_birthdays
 - V8 migration: add bandcamp_url column to albums (populated from COMMENT audio tag during scan)
 - JAudioTagger: RouHim fork 2.0.19 via JitPack, logging set to WARN
 - Discogs/Volumio/Last.fm features conditional on config (@ConditionalOnProperty)

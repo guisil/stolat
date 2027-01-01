@@ -187,6 +187,7 @@ mvn spring-boot:run -Dspring-boot.run.profiles=dev
 - [ ] Open Mailpit at `http://localhost:8025`
 - [ ] An email with subject "Album Birthdays — {today's date}" is present
 - [ ] Email body is HTML with a table listing today's birthday(s), sorted by year (oldest first)
+- [ ] Albums without an exact release date (year or month only) are listed below, under "Released in these years, exact date unknown", grouped by year
 - [ ] "Today's Birthday Album" by "Test Artist" appears with anniversary years
 
 ---
