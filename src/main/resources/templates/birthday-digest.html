@@ -17,5 +17,18 @@
             <td th:if="${birthday.playCount != null}" th:text="${birthday.playCount} + ' plays'">142 plays</td>
         </tr>
     </table>
+    <th:block th:if="${!unknownDateByYear.isEmpty()}">
+        <h3>Released in these years, exact date unknown</h3>
+        <th:block th:each="year : ${unknownDateByYear}">
+            <h4 th:text="${year.key}">1994</h4>
+            <ul>
+                <li th:each="album : ${year.value}">
+                    <span th:text="${album.artistName}">Portishead</span> —
+                    <span th:text="${album.albumTitle}">Dummy</span>
+                    <span th:if="${album.playCount != null}" th:text="'— ' + ${album.playCount} + ' plays'">— 12 plays</span>
+                </li>
+            </ul>
+        </th:block>
+    </th:block>
 </body>
 </html>

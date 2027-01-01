@@ -2,6 +2,7 @@ package app.stolat.notification;
 
 import app.stolat.birthday.AlbumBirthday;
 import app.stolat.birthday.BirthdayService;
+import app.stolat.birthday.DatePrecision;
 import app.stolat.notification.internal.EmailSender;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -92,5 +93,26 @@ class NotificationServiceTest {
         notificationService().sendDailyDigest(today);
 
         then(emailSender).shouldHaveNoInteractions();
+    }
+
+    @Test
+    void shouldListAlbumsWithoutExactDateSeparatelyGroupedByYear() {
+        var today = LocalDate.of(2027, 1, 1);
+        var exact = new AlbumBirthday("Exact Album", "Artist A",
+                UUID.randomUUID(), LocalDate.of(2005, 1, 1));
+        var yearOnly = new AlbumBirthday("Vague Album", "Artist B",
+                UUID.randomUUID(), LocalDate.of(1994, 1, 1));
+        yearOnly.changeDatePrecision(DatePrecision.YEAR);
+        given(birthdayService.findBirthdaysOn(today)).willReturn(List.of(yearOnly, exact));
+
+        notificationService().sendDailyDigest(today);
+
+        then(emailSender).should().send(contains("Album Birthdays"), argThat(body -> {
+            int exactPos = body.indexOf("Exact Album");
+            int headingPos = body.indexOf("exact date unknown");
+            int yearPos = body.indexOf(">1994<");
+            int vaguePos = body.indexOf("Vague Album");
+            return exactPos >= 0 && exactPos < headingPos && headingPos < yearPos && yearPos < vaguePos;
+        }));
     }
 }
