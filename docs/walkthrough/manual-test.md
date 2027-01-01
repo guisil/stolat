@@ -150,6 +150,7 @@ mvn spring-boot:run -Dspring-boot.run.profiles=dev
 - [ ] If still no data: notification "MusicBrainz still has no release date for this album"
 - [ ] "Retry All Lookups" button retries all failed MusicBrainz lookups
 - [ ] Notification shows "Retried N lookups, resolved M"
+- [ ] "Re-check 1st-of-Month Dates" shows "Re-checking dates, this can take a while..." and ends with "Updated N release dates"
 
 ### Bandcamp lookup
 

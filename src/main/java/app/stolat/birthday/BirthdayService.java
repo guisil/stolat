@@ -218,6 +218,42 @@ public class BirthdayService {
         return upgraded;
     }
 
+    /**
+     * Looks up again every date on the 1st of a month, which may stand for a month or a year only.
+     * Returns the birthdays whose date or precision changed.
+     */
+    public List<AlbumBirthday> recheckFirstOfMonthDates() {
+        var candidates = albumBirthdayRepository.findByReleaseDateDay(1);
+        log.info("Re-checking {} birthdays dated on the 1st of a month", candidates.size());
+
+        var updated = new ArrayList<AlbumBirthday>();
+        for (var birthday : candidates) {
+            var releaseDate = lookUpAgain(birthday);
+            if (releaseDate.isPresent() && isChange(birthday, releaseDate.get())) {
+                birthday.updateReleaseDate(releaseDate.get(), birthday.getReleaseDateSource());
+                albumBirthdayRepository.save(birthday);
+                updated.add(birthday);
+            }
+        }
+
+        log.info("Updated {} of {} re-checked birthdays", updated.size(), candidates.size());
+        return updated;
+    }
+
+    private Optional<ReleaseDate> lookUpAgain(AlbumBirthday birthday) {
+        var source = birthday.getReleaseDateSource();
+        if (source == ReleaseDateSource.BANDCAMP || source == ReleaseDateSource.MANUAL) {
+            return Optional.empty();
+        }
+        if (source == ReleaseDateSource.MUSICBRAINZ) {
+            return releaseDateLookup.lookUp(birthday.getMusicBrainzId());
+        }
+        if (discogsReleaseDateLookup == null || birthday.getDiscogsId() == null) {
+            return Optional.empty();
+        }
+        return discogsReleaseDateLookup.lookUp(birthday.getDiscogsId());
+    }
+
     public Optional<AlbumBirthday> tryBandcampFromSuggestedUrl(UUID albumId, String albumTitle, String artistName) {
         var existing = albumBirthdayRepository.findByAlbumId(albumId);
         if (existing.isPresent()) {

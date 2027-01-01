@@ -159,12 +159,14 @@ public class MissingBirthdaysView extends VerticalLayout {
         retryAllButton.addClickListener(event -> retryAllMusicBrainzLookups(retryAllButton));
         var upgradeDiscogsButton = new Button("Upgrade Discogs Dates", VaadinIcon.GLOBE.create());
         upgradeDiscogsButton.addClickListener(event -> upgradeDiscogsYearOnlyBirthdays(upgradeDiscogsButton));
+        var recheckDatesButton = new Button("Re-check 1st-of-Month Dates", VaadinIcon.CALENDAR.create());
+        recheckDatesButton.addClickListener(event -> recheckFirstOfMonthDates(recheckDatesButton));
         var tryBandcampButton = new Button("Try Bandcamp", VaadinIcon.SEARCH.create());
         tryBandcampButton.addClickListener(event -> tryBandcampForAll(tryBandcampButton));
 
         searchField.setWidth("300px");
         var spacer = new Span();
-        var toolbar = new HorizontalLayout(searchField, statusFilter, spacer, retryAllButton, upgradeDiscogsButton, tryBandcampButton, statusLabel);
+        var toolbar = new HorizontalLayout(searchField, statusFilter, spacer, retryAllButton, upgradeDiscogsButton, recheckDatesButton, tryBandcampButton, statusLabel);
         toolbar.setWidthFull();
         toolbar.setFlexGrow(1, spacer);
         toolbar.setDefaultVerticalComponentAlignment(Alignment.BASELINE);
@@ -310,6 +312,34 @@ public class MissingBirthdaysView extends VerticalLayout {
                 statusLabel.setText("Discogs upgrade failed: " + ex.getMessage());
                 button.setEnabled(true);
                 button.setText("Upgrade Discogs Dates");
+            });
+            return null;
+        });
+    }
+
+    private void recheckFirstOfMonthDates(Button button) {
+        button.setEnabled(false);
+        button.setText("Re-checking...");
+        statusLabel.setText("Re-checking dates, this can take a while...");
+        var ui = UI.getCurrent();
+
+        CompletableFuture.runAsync(() -> {
+            var updated = birthdayService.recheckFirstOfMonthDates();
+            for (var birthday : updated) {
+                if (birthday.getAlbumId() != null) {
+                    collectionService.updateAlbumReleaseDateById(birthday.getAlbumId(), birthday.getReleaseDate());
+                }
+            }
+            ui.access(() -> {
+                statusLabel.setText("Updated " + updated.size() + " release dates");
+                button.setEnabled(true);
+                button.setText("Re-check 1st-of-Month Dates");
+            });
+        }).exceptionally(ex -> {
+            ui.access(() -> {
+                statusLabel.setText("Re-check failed: " + ex.getMessage());
+                button.setEnabled(true);
+                button.setText("Re-check 1st-of-Month Dates");
             });
             return null;
         });

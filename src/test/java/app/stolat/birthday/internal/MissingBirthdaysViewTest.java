@@ -164,4 +164,15 @@ class MissingBirthdaysViewTest {
         assertThat(countLabel.getText()).contains("without MBID");
         assertThat(countLabel.getText()).contains("failed lookup");
     }
+
+    @Test
+    @WithMockUser
+    void shouldDisplayRecheckDatesButton() {
+        setupMockVaadin();
+        UI.getCurrent().navigate(MissingBirthdaysView.class);
+
+        assertThat(_find(Button.class))
+                .extracting(Button::getText)
+                .contains("Re-check 1st-of-Month Dates");
+    }
 }

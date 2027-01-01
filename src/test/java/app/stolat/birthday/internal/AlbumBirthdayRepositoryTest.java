@@ -152,4 +152,17 @@ class AlbumBirthdayRepositoryTest {
                 .extracting(AlbumBirthday::getReleaseDatePrecision)
                 .isEqualTo(DatePrecision.YEAR);
     }
+
+    @Test
+    void shouldFindBirthdaysDatedOnTheFirstOfAnyMonth() {
+        albumBirthdayRepository.deleteAll();
+        albumBirthdayRepository.save(new AlbumBirthday("First", "A",
+                UUID.randomUUID(), LocalDate.of(1994, 5, 1)));
+        albumBirthdayRepository.save(new AlbumBirthday("Second", "B",
+                UUID.randomUUID(), LocalDate.of(1994, 5, 2)));
+
+        assertThat(albumBirthdayRepository.findByReleaseDateDay(1))
+                .extracting(AlbumBirthday::getAlbumTitle)
+                .containsExactly("First");
+    }
 }

@@ -1,5 +1,6 @@
 package app.stolat.birthday.internal;
 
+import app.stolat.MusicBrainzRateLimiter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -18,6 +19,8 @@ class DiscogsReleaseDateConfig {
                 .baseUrl("https://api.discogs.com")
                 .defaultHeader("User-Agent", userAgent)
                 .defaultHeader("Authorization", "Discogs token=" + token)
+                // Discogs allows 60 requests per minute; bulk re-checks would exceed that
+                .requestInterceptor(new MusicBrainzRateLimiter().musicBrainzRateLimitInterceptor())
                 .build();
     }
 }

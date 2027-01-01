@@ -15,6 +15,9 @@ public interface AlbumBirthdayRepository extends JpaRepository<AlbumBirthday, UU
     @Query("SELECT ab FROM AlbumBirthday ab WHERE MONTH(ab.releaseDate) = :month AND DAY(ab.releaseDate) = :day")
     List<AlbumBirthday> findByReleaseDateMonthAndDay(int month, int day);
 
+    @Query("SELECT ab FROM AlbumBirthday ab WHERE DAY(ab.releaseDate) = :day")
+    List<AlbumBirthday> findByReleaseDateDay(@Param("day") int day);
+
     Optional<AlbumBirthday> findByMusicBrainzId(UUID musicBrainzId);
 
     Optional<AlbumBirthday> findByAlbumId(UUID albumId);

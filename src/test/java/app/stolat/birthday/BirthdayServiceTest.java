@@ -653,4 +653,32 @@ class BirthdayServiceTest {
         assertThat(synced).isEqualTo(0);
         then(albumBirthdayRepository).should(never()).save(any());
     }
+
+    @Test
+    void shouldRecheckFirstOfMonthDatesAgainstTheirSource() {
+        var mbid = UUID.randomUUID();
+        var genuine = new AlbumBirthday("Genuine", "A", UUID.randomUUID(), mbid,
+                LocalDate.of(1997, 1, 1), ReleaseDateSource.MUSICBRAINZ);
+        genuine.changeDatePrecision(DatePrecision.YEAR);
+        var monthOnly = new AlbumBirthday("Month Only", "B", UUID.randomUUID(), null,
+                12345L, LocalDate.of(1994, 5, 1), ReleaseDateSource.DISCOGS);
+        var unchanged = new AlbumBirthday("Unchanged", "C", UUID.randomUUID(), UUID.randomUUID(),
+                LocalDate.of(2001, 3, 1), ReleaseDateSource.MUSICBRAINZ);
+        var bandcamp = new AlbumBirthday("Bandcamp", "D", UUID.randomUUID(), null,
+                LocalDate.of(2015, 1, 1), ReleaseDateSource.BANDCAMP);
+        given(albumBirthdayRepository.findByReleaseDateDay(1))
+                .willReturn(List.of(genuine, monthOnly, unchanged, bandcamp));
+        given(releaseDateLookup.lookUp(mbid))
+                .willReturn(Optional.of(ReleaseDate.day(LocalDate.of(1997, 1, 1))));
+        given(releaseDateLookup.lookUp(unchanged.getMusicBrainzId()))
+                .willReturn(Optional.of(ReleaseDate.day(LocalDate.of(2001, 3, 1))));
+        given(discogsReleaseDateLookup.lookUp(12345L)).willReturn(Optional.of(
+                new ReleaseDate(LocalDate.of(1994, 5, 1), DatePrecision.MONTH)));
+
+        var updated = birthdayService.recheckFirstOfMonthDates();
+
+        assertThat(updated).containsExactly(genuine, monthOnly);
+        assertThat(genuine.getReleaseDatePrecision()).isEqualTo(DatePrecision.DAY);
+        assertThat(monthOnly.getReleaseDatePrecision()).isEqualTo(DatePrecision.MONTH);
+    }
 }

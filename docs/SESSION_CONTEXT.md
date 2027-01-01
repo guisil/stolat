@@ -18,7 +18,7 @@ for migrations, Testcontainers + Karibu Testing for tests.
 **Branch:** `main`
 **Current release:** v0.3.6
 **Dev version:** 0.3.7-SNAPSHOT
-**Tests:** 195 passing (`mvn test -Dsurefire.useFile=false`)
+**Tests:** 198 passing (`mvn test -Dsurefire.useFile=false`)
 **Deployed:** Raspberry Pi (Docker, Ubuntu Server 24.04)
 
 ---
@@ -73,6 +73,8 @@ for migrations, Testcontainers + Karibu Testing for tests.
   separate "exact date unknown" section grouped by year. Rows that existed before V9 and fell on
   January 1st (except Bandcamp/manual) were marked YEAR; older month-only rows remain DAY. The
   web views do not use precision yet.
+- **Re-checking dates:** "Re-check 1st-of-Month Dates" on MissingBirthdaysView looks up again
+  every MusicBrainz/Discogs date on the 1st of a month (`BirthdayService.recheckFirstOfMonthDates`).
 - **Discogs full dates:** `DiscogsReleaseDateLookup` in birthday module fetches full release
   dates from `GET /releases/{discogsId}`. Handles YYYY, YYYY-MM-00, YYYY-MM-DD formats.
   `AlbumBirthday` entity stores `discogsId` for upgrade tracking. Batch upgrade via
