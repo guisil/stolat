@@ -186,41 +186,15 @@ for migrations, Testcontainers + Karibu Testing for tests.
   albums by the same artist to be split across artist records. A future artist-merge
   feature or dedup migration may be needed if this causes inconsistencies.
 
-## Last.fm API Pro requirement (deadline 2026-12-01) — DECISION PENDING
+## Last.fm API Pro requirement
 
-Announced 2026-11-18 on the official thread
-(https://support.last.fm/t/api-keys-will-require-pro-from-1st-december/121030):
-from 1 Dec 2026, **holding a Last.fm API key requires a Pro subscription** on the
-key-owning account. Existing keys are not grandfathered; keys without Pro are
-rejected until the owner subscribes. End users of someone else's app don't need Pro.
-Personal/non-commercial use = Pro; commercial/research needs a licence
-(partners@last.fm). Only page 1 of the thread was read; page 2 and the related thread
-"Free API tier for self-hosted scrobblers" (…/t/free-api-tier-for-self-hosted-scrobblers/121044)
-may contain exemptions — worth checking before paying.
+Since 1 Dec 2026, holding a Last.fm API key requires a Pro subscription on the key-owning
+account (https://support.last.fm/t/api-keys-will-require-pro-from-1st-december/121030).
+**Decided:** the user has Last.fm Pro for now; no code change needed.
 
-**Impact on StoLat** (`stolat.lastfm.api-key`, used by `LastFmClient.album.getinfo`):
-- Fails gracefully. `LastFmClient.fetchPlayCount` catches all errors → `OptionalInt.empty()`
-  (one warn log per album); `BirthdayService.syncPlayCounts()` skips empties, so stored
-  counts stay stale (not reset to 0). Email digest reads only stored `playCount` (never
-  calls Last.fm) and hides the "— N plays" text when null, so **the email is still sent**.
-  Not tested against a real rejected key — conclusion is from reading the code.
-- Daily 6am sync would log a warning per album and run slowly (200ms delay each).
-
-**Options:** (1) subscribe to Pro on the key-owning account (no code change);
-(2) remove `stolat.lastfm.api-key` + `stolat.lastfm.username` (feature is opt-in via
-`@ConditionalOnProperty`; scheduler/button disappear, last-synced counts stay visible);
-(3) alternative source (Libre.fm = same Audioscrobbler API but little data; ListenBrainz
-unverified for per-album play counts) — would be a new feature. Optional hardening:
-short-circuit the sync after the first auth error instead of warning per album.
-
-**Open doubt — third-party scrobblers (e.g. Jeselnik/rb-scrobbler, Rockbox):** user's own
-Last.fm session is unaffected, but the scrobbler's *developer* key is compiled in. README
-says source builds need your own key (→ needs Pro on your account); unknown whether the
-release binaries ship the author's key (then it depends on the author keeping Pro). Repo
-doesn't mention the change. Check: did the user build from source or use a release
-binary? Test a scrobble after 1 Dec; consider asking in the repo's issues.
-
-**Status:** no decision made yet, no code changed. Update this section once decided.
+If Pro lapses, play count sync fails gracefully (one warning per album, stored counts stay,
+the email is still sent; conclusion from reading the code, not tested). Removing
+`stolat.lastfm.api-key` and `stolat.lastfm.username` turns the feature off.
 
 ---
 
