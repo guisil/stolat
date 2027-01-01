@@ -2,6 +2,7 @@ package app.stolat.birthday.internal;
 
 import app.stolat.TestcontainersConfiguration;
 import app.stolat.birthday.AlbumBirthday;
+import app.stolat.birthday.DatePrecision;
 import app.stolat.birthday.ReleaseDateSource;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -136,5 +137,19 @@ class AlbumBirthdayRepositoryTest {
 
         assertThat(results).hasSize(1);
         assertThat(results.getFirst().getAlbumTitle()).isEqualTo("OK Computer");
+    }
+
+    @Test
+    void shouldPersistReleaseDatePrecision() {
+        var birthday = new AlbumBirthday("Dummy", "Portishead",
+                UUID.randomUUID(), LocalDate.of(1994, 1, 1));
+        birthday.changeDatePrecision(DatePrecision.YEAR);
+
+        albumBirthdayRepository.saveAndFlush(birthday);
+
+        assertThat(albumBirthdayRepository.findById(birthday.getId()))
+                .get()
+                .extracting(AlbumBirthday::getReleaseDatePrecision)
+                .isEqualTo(DatePrecision.YEAR);
     }
 }

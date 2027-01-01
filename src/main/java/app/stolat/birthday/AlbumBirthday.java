@@ -46,6 +46,10 @@ public class AlbumBirthday {
     @Column(name = "release_date_source", nullable = false)
     private ReleaseDateSource releaseDateSource;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "release_date_precision", nullable = false)
+    private DatePrecision releaseDatePrecision = DatePrecision.DAY;
+
     @Column(name = "play_count")
     private Integer playCount;
 
@@ -93,6 +97,10 @@ public class AlbumBirthday {
     public void assignMusicBrainzId(UUID musicBrainzId) {
         this.musicBrainzId = musicBrainzId;
         this.releaseDateSource = ReleaseDateSource.MB_PENDING;
+    }
+
+    public void changeDatePrecision(DatePrecision precision) {
+        this.releaseDatePrecision = precision;
     }
 
     public void updatePlayCount(int playCount) {
